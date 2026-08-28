@@ -93,7 +93,12 @@ export function applyUserPostWeightedShuffle(posts = [], options = {}) {
   }
 
   const shuffledUserPosts = shuffleUserPostsByReactions(userPosts, random);
-  return [...sortPagePostsByLatest(pagePosts), ...shuffledUserPosts];
+  const orderedPagePosts = sortPagePostsByLatest(pagePosts).map((post) => ({
+    ...post,
+    source: post.source || 'page',
+  }));
+
+  return [...orderedPagePosts, ...shuffledUserPosts];
 }
 
 export function toggleFollowRelationship(currentFollowing = [], targetUser = null) {
@@ -123,7 +128,9 @@ export function listAllSocialPosts() {
 export function listSocialPostsByUserId(userId) {
   if (!userId) return [];
   const posts = readJson(postsFile, []);
-  return (posts || []).filter((p) => p && (p.userId === userId || p.userId === String(userId)));
+  return sortPagePostsByLatest(
+    (posts || []).filter((p) => p && (p.userId === userId || p.userId === String(userId)))
+  );
 }
 
 export function deleteSocialPostById(postId) {

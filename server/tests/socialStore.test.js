@@ -7,6 +7,7 @@ import {
   deleteSocialPostById,
   getVisiblePosts,
   listAllSocialPosts,
+  listSocialPostsByUserId,
   shuffleUserPostsByReactions,
   toggleFollowRelationship,
 } from '../src/utils/socialStore.js';
@@ -50,6 +51,29 @@ test('createSocialPost persists an image URL in the shared post store', () => {
   deleteSocialPostById(created.id);
 });
 
+test('page post refresh returns posts newest first', () => {
+  const testUserId = `page-refresh-test-${Date.now()}`;
+  const older = createSocialPost({
+    userId: testUserId,
+    username: 'Test Page',
+    content: 'Older page post',
+    createdAt: '2026-08-18T12:00:00.000Z',
+  });
+  const newer = createSocialPost({
+    userId: testUserId,
+    username: 'Test Page',
+    content: 'Newer page post',
+    createdAt: '2026-08-19T12:00:00.000Z',
+  });
+
+  const refreshed = listSocialPostsByUserId(testUserId);
+
+  assert.deepEqual(refreshed.map((post) => post.id), [newer.id, older.id]);
+
+  deleteSocialPostById(older.id);
+  deleteSocialPostById(newer.id);
+});
+
 test('server weighted shuffle prioritizes higher-reaction user posts without removing randomness', () => {
   const posts = [
     { id: 'low', likes: 1 },
@@ -86,4 +110,6 @@ test('server weighted shuffle puts newest page posts before reaction-weighted us
     'user-middle',
     'user-low',
   ]);
+  assert.equal(shuffled[0].source, 'page');
+  assert.equal(shuffled[1].source, 'page');
 });
