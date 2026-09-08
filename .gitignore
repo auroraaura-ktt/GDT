@@ -26,4 +26,14 @@ dist-ssr
 .env
 .env.local
 .env.*
+!.env.example
 atlas-credentials.json
+**/atlas-credentials.env
+
+# Dependencies & build artifacts (not needed in git; installed at build time)
+node_modules
+server/node_modules
+dist
+
+# Runtime-only data written by the server (not version-controlled)
+server/data/uploads/

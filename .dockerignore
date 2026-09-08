@@ -7,13 +7,20 @@ dist
 docker-compose.override.yml
 npm-debug.log*
 yarn-error.log*
-package-lock.json
-server/package-lock.json
 **/__pycache__
 **/*.pyc
 **/*.pyo
 **/*.pyd
 **/env/
 **/.env
+**/.env.local
+**/.env.*.local
 **/.DS_Store
 **/docker/*.log
+
+# ── Secrets: never copy into the Docker image ──────────────
+**/atlas-credentials.env
+**/atlas-credentials.json
+
+# ── Runtime-only data: large user uploads (stateless container) ──
+server/data/uploads/
